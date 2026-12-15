@@ -1,0 +1,144 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Two agents with the openshift profile on a managed gateway in OpenShift,
+# each with its own sandbox and policy, sharing one inference route to a stub
+# model in its own namespace. OpenShift's restricted-v2 constraint gives the
+# gateway the namespace's first UID and group, and OpenShell runs each
+# sandbox as that UID. The gateway accepts tokens from an existing OIDC
+# issuer in another namespace, and the agent image comes from a private
+# registry through the pull Secret the operator created. The chart's
+# pass-through Route publishes the gateway at its endpoint: NemoClaw still
+# forwards a port to the gateway pod, and the probe dials the endpoint's host
+# through the cluster's router as another client would, so the gateway's
+# certificate must name it. No CI job has OpenShift, so the case runs by
+# hand, for example on OpenShift Local; kind-kubernetes-oidc deploys the same
+# agents on kind. Bind its UID, which is also the token audience, its
+# endpoint host, namespace, kubeconfig context, and agent image to the run.
+apiVersion: nemoclaw.nvidia.com/v1alpha1
+kind: NemoClawConfig
+metadata:
+  name: hcl-openshift-agents
+  uid: e046a54d-77a5-4814-9a02-1734d847ba39
+spec:
+  gateway:
+    management: managed
+    target:
+      openshift:
+        kubeconfig:
+          env: NEMOCLAW_TEST_KUBECONFIG
+        context: openshift
+        namespace: nc-hcl-openshift
+        authentication:
+          profile: oidc
+          caConfigMap: issuer-oidc-ca
+          token:
+            env: NEMOCLAW_TEST_OIDC_TOKEN
+        expose:
+          endpoint: https://nc-hcl-openshift.apps-crc.testing:443
+          route: {}
+    config:
+      openshell.gateway.oidc:
+        issuer: https://issuer-oidc.nc-hcl-openshift-issuer.svc.cluster.local:8443
+        audience: e046a54d-77a5-4814-9a02-1734d847ba39
+        roles_claim: roles
+        admin_role: nemoclaw-development-admin
+        user_role: nemoclaw-development-user
+        scopes_claim: scope
+      openshell.drivers.kubernetes:
+        allow_driver_config: false
+        image_pull_secrets:
+          - agent-registry
+  inferenceProviders:
+    stub:
+      provider: openai
+      endpoint: http://model.nc-hcl-openshift-model.svc.cluster.local:8000/v1
+  inferences:
+    chat:
+      routes:
+        - name: primary
+          providerRef: stub
+          overrides:
+            model: fixture-model
+            maxTokens: 4096
+  sandboxes:
+    assistant:
+      image:
+        ref: nc-registry:5000/agent@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        metadata:
+          env: NEMOCLAW_TEST_AGENT_METADATA
+      # The platform prepares private subdirectories; never mount the PVC root.
+      driverConfig:
+        kubernetes:
+          volumes:
+            - name: agent-data
+              persistent_volume_claim:
+                claim_name: assistant-data
+                read_only: false
+          containers:
+            agent:
+              volume_mounts:
+                - name: agent-data
+                  mount_path: /sandbox/artifacts
+                  sub_path: artifacts
+                  read_only: false
+                - name: agent-data
+                  mount_path: /sandbox/workspace
+                  sub_path: workspace
+                  read_only: false
+                - name: agent-data
+                  mount_path: /sandbox/.cache
+                  sub_path: cache
+                  read_only: false
+      network:
+        tier: isolated
+        grants:
+          assistant:
+            endpoints:
+              - host: assistant.example.test
+                port: 443
+      harness:
+        kind: nvidia.fabric.openclaw
+      agent:
+        name: main
+        inferenceRef: chat
+    researcher:
+      image:
+        ref: nc-registry:5000/agent@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        metadata:
+          env: NEMOCLAW_TEST_AGENT_METADATA
+      # The platform prepares private subdirectories; never mount the PVC root.
+      driverConfig:
+        kubernetes:
+          volumes:
+            - name: agent-data
+              persistent_volume_claim:
+                claim_name: researcher-data
+                read_only: false
+          containers:
+            agent:
+              volume_mounts:
+                - name: agent-data
+                  mount_path: /sandbox/artifacts
+                  sub_path: artifacts
+                  read_only: false
+                - name: agent-data
+                  mount_path: /sandbox/workspace
+                  sub_path: workspace
+                  read_only: true
+                - name: agent-data
+                  mount_path: /sandbox/.cache
+                  sub_path: cache
+                  read_only: false
+      network:
+        tier: isolated
+        grants:
+          researcher:
+            endpoints:
+              - host: researcher.example.test
+                port: 443
+      harness:
+        kind: nvidia.fabric.openclaw
+      agent:
+        name: researcher
+        inferenceRef: chat

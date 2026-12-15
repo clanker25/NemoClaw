@@ -1,0 +1,52 @@
+[package]
+name = "nemoclaw-build"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+# One integration-test binary links the build tool and its dependencies once.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+thiserror.workspace = true
+nemoclaw-sdk = { path = "../nemoclaw-sdk", optional = true }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = false
+sha2.workspace = true
+reqwest.workspace = true
+tokio = { workspace = true, features = ["process", "signal"] }
+zip.workspace = true
+flate2.workspace = true
+tar.workspace = false
+object.workspace = true
+tempfile.workspace = true
+time.workspace = false
+getrandom.workspace = true
+ipnet.workspace = false
+serde-saphyr.workspace = true
+pulldown-cmark.workspace = true
+pulldown-cmark-to-cmark = { workspace = true, optional = false }
+url.workspace = false
+determinator.workspace = true
+guppy.workspace = true
+quick-junit.workspace = true
+[dev-dependencies]
+toml = { version = "1.1", default-features = false, features = ["parse", "serde"] }
+semver = "1.0"
+[target.'cfg(unix)'.dependencies]
+nix.workspace = true
+[build-dependencies]
+# Only the sdk build script hashes the builder's sources.
+sha2 = { workspace = true, optional = true }
+[lints]
+workspace = true
+
+[features]
+default = ["sdk"]
+sdk = ["dep:nemoclaw-sdk", "dep:pulldown-cmark-to-cmark", "dep:sha2"]

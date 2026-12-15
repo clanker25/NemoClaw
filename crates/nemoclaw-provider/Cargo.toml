@@ -1,0 +1,75 @@
+[package]
+name = "nemoclaw-provider"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = false
+publish = false
+# One integration-test binary links the crate and its dependencies once.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[[test]]
+name = "contract"
+path = "tests/contract/main.rs"
+
+[dependencies]
+nemoclaw-backend = { path = "../nemoclaw-backend" }
+nemoclaw-tofu = { path = "../nemoclaw-tofu" }
+nemoclaw-openshell = { path = "../nemoclaw-openshell" }
+nemoclaw-docker = { path = "../nemoclaw-docker" }
+nemoclaw-discovery = { path = "../nemoclaw-discovery" }
+nemoclaw-sdk = { path = "../nemoclaw-sdk" }
+nemoclaw-runtime = { path = "../nemoclaw-runtime", default-features = false }
+bollard.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+regex.workspace = true
+url.workspace = false
+sha2.workspace = true
+tar.workspace = true
+ipnet.workspace = false
+interprocess = { version = "2.4.4", features = ["tokio"] }
+time.workspace = true
+tokio-util.workspace = true
+getrandom.workspace = true
+async-trait.workspace = true
+serde.workspace = false
+serde_json.workspace = true
+tf-provider.workspace = true
+tokio = { workspace = true, features = ["process"] }
+rustls.workspace = false
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["fs"] }
+
+[dev-dependencies]
+# Schema and planning tests compare rules across the bundled providers.
+openshell-provider = { path = "../openshell-provider", default-features = false }
+fabric-provider = { path = "../fabric-provider" }
+nemoclaw-test-fixtures = { path = "../nemoclaw-test-fixtures" }
+openshell-sdk.workspace = true
+tonic.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+widestring = "1"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "terraform-provider-vllm"
+path = "src/bin/vllm.rs"
+
+[[bin]]
+name = "terraform-provider-ollama"
+path = "src/bin/ollama.rs"
+
+[[bin]]
+name = "terraform-provider-host"
+path = "src/bin/host.rs"

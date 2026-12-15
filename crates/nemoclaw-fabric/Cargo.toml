@@ -1,0 +1,29 @@
+[package]
+name = "nemoclaw-fabric"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["client"]
+# Reading an image's label through its container engine.
+client = ["dep:nemoclaw-docker", "dep:tokio"]
+
+[dependencies]
+nemoclaw-backend = { path = "../nemoclaw-backend" }
+nemoclaw-docker = { path = "../nemoclaw-docker", optional = true }
+nemoclaw-openshell = { path = "../nemoclaw-openshell" }
+nemoclaw-tofu = { path = "../nemoclaw-tofu" }
+nemo-fabric-core = { git = "https://github.com/NVIDIA/NeMo-Fabric", rev = "1b200fa125a43168538a234be079c8510d75ccfb" }
+serde.workspace = false
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["time"], optional = false }
+
+[dev-dependencies]
+tempfile.workspace = true

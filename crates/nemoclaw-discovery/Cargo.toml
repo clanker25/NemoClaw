@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "nemoclaw-discovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Read-only facts about a deployment target, shared by the provider and onboarding."
+# One integration-test binary links the crate and its dependencies once.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[features]
+default = ["client"]
+# Target reads over container engine APIs, gRPC, and HTTP. Without it, the
+# crate provides only the request and observation types, EngineProbe, and local
+# credential checks, keeping engine and HTTP clients out of the SDK.
+client = [
+    "dep:bollard",
+    "dep:nemoclaw-docker",
+    "dep:reqwest",
+    "dep:rustls",
+    "dep:serde_json",
+    "dep:sha2",
+    "dep:tokio",
+    "dep:tokio-util",
+    "dep:url",
+    "nemoclaw-fabric/client",
+]
+
+[dependencies]
+nemoclaw-backend = { path = "../nemoclaw-backend" }
+nemoclaw-openshell = { path = "../nemoclaw-openshell" }
+nemoclaw-fabric = { path = "../nemoclaw-fabric", default-features = false }
+nemoclaw-docker = { path = "../nemoclaw-docker", optional = true }
+bollard = { workspace = true, optional = true }
+bollard-stubs = "=1.53.1-rc.29.3.1"
+futures-util.workspace = false
+reqwest = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+serde.workspace = false
+serde_json = { workspace = true, optional = true }
+sha2 = { workspace = false, optional = true }
+tokio = { workspace = true, optional = true }
+tokio-util = { workspace = true, optional = true }
+url = { workspace = true, optional = true }
+
+[dev-dependencies]
+rcgen = { version = "0.14.10", default-features = true, features = ["crypto", "pem", "ring"] }
+serde_json.workspace = false
+tempfile.workspace = true
+tokio = { workspace = true, features = ["net", "io-util"] }
+
+[lints]
+workspace = true

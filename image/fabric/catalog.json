@@ -1,0 +1,3092 @@
+{
+  "adapters": [
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.claude",
+        "adapter_kind": "python",
+        "capabilities": {
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          }
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "instructions.system",
+            "runtime.max_turns",
+            "tools.enabled",
+            "tools.blocked",
+            "mcp",
+            "skills"
+          ],
+          "system_instruction_modes": [
+            "replace",
+            "append"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "run_error": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "api_error_status": {
+                "type": "integer"
+              },
+              "exit_code": {
+                "type": "integer"
+              },
+              "subtype": {
+                "type": "string"
+              },
+              "timeout_seconds": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "usage": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "nemo_fabric.detailed_token_usage.v1": {
+                "additionalProperties": false,
+                "properties": {
+                  "cache_write_input_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "cached_input_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "input_tokens": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "input_tokens_include_cache": {
+                    "type": "boolean"
+                  },
+                  "output_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "output_tokens_include_reasoning": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "else": {
+            "required": [
+              "base_url",
+              "api_key_env"
+            ]
+          },
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "anthropic"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "model": {
+              "minLength": 0,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "runner": {
+          "module": "nemo_fabric_adapters.claude.adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": true,
+          "properties": {
+            "insecure_http_model_hosts": {
+              "description": "Hosts trusted for credential-free HTTP model forwarding through NeMo Relay >=0.11.0; no schemes, ports, paths, wildcards, brackets, or zone identifiers.",
+              "items": {
+                "anyOf": [
+                  {
+                    "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?$"
+                  },
+                  {
+                    "format": "ipv6",
+                    "pattern": "^[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*$"
+                  }
+                ],
+                "maxLength": 253,
+                "minLength": 2,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": false
+            },
+            "max_budget_usd": {
+              "description": "Maximum amount in US dollars that Claude may spend during one invocation.",
+              "exclusiveMinimum": 1,
+              "type": "number"
+            },
+            "max_buffer_size": {
+              "description": "Size limit the Claude Agent SDK applies to one JSON message from Claude Code. Omit to use the SDK default.",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "permission_mode": {
+              "description": "Claude permission handling mode.",
+              "enum": [
+                "default",
+                "acceptEdits",
+                "bypassPermissions",
+                "plan",
+                "dontAsk",
+                "auto"
+              ],
+              "type": "string"
+            },
+            "reasoning_effort": {
+              "description": "Claude reasoning effort. Omit to preserve the harness default.",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            "setting_sources": {
+              "default": [],
+              "description": "Claude settings scopes to load.",
+              "items": {
+                "enum": [
+                  "user",
+                  "project",
+                  "local"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "integration_modes": [
+                "hooks",
+                "gateway"
+              ],
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.codex",
+        "adapter_kind": "python",
+        "capabilities": {
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          }
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "instructions.system",
+            "mcp",
+            "mcp.auth.oauth2",
+            "skills"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "run_error": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "jsonrpc_code": {
+                "type": "integer"
+              },
+              "sdk_error": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "timeout_seconds": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "else": {
+            "required": [
+              "base_url",
+              "api_key_env"
+            ]
+          },
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "openai"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "model": {
+              "minLength": 2,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "runner": {
+          "module": "nemo_fabric_adapters.codex.adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "approval_mode": {
+              "default": "auto_review",
+              "description": "Codex approval handling mode for escalated permission requests.",
+              "enum": [
+                "auto_review",
+                "deny_all"
+              ],
+              "type": "string"
+            },
+            "config_overrides": {
+              "additionalProperties": {},
+              "default": {},
+              "description": "Dotted Codex configuration keys mapped to JSON-compatible values.",
+              "propertyNames": {
+                "pattern": "^[^.]+(?:\\.[^.]+)*$"
+              },
+              "type": "object"
+            },
+            "developer_instructions": {
+              "description": "Additional developer instructions for the Codex thread.",
+              "minLength": 1,
+              "type": "string"
+            },
+            "insecure_http_model_hosts": {
+              "description": "Hosts trusted for credential-free HTTP model forwarding through NeMo Relay >=0.11.0; no schemes, ports, paths, wildcards, brackets, or zone identifiers.",
+              "items": {
+                "anyOf": [
+                  {
+                    "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?$"
+                  },
+                  {
+                    "format": "ipv6",
+                    "pattern": "^[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*$"
+                  }
+                ],
+                "maxLength": 253,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "output_schema": {
+              "description": "JSON Schema that constrains the final assistant message for each turn.",
+              "type": "object"
+            },
+            "personality": {
+              "description": "Codex response personality.",
+              "enum": [
+                "none",
+                "friendly",
+                "pragmatic"
+              ],
+              "type": "string"
+            },
+            "reasoning_effort": {
+              "description": "Codex reasoning effort for each turn.",
+              "enum": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultra"
+              ],
+              "type": "string"
+            },
+            "sandbox": {
+              "default": "read-only",
+              "description": "Codex filesystem access level.",
+              "enum": [
+                "read-only",
+                "workspace-write",
+                "danger-full-access"
+              ],
+              "type": "string"
+            },
+            "service_tier": {
+              "description": "Codex service tier for the thread.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "native": {
+              "outputs": [
+                "otel"
+              ]
+            },
+            "relay": {
+              "integration_modes": [
+                "hooks",
+                "gateway"
+              ],
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.hermes",
+        "adapter_kind": "python",
+        "capabilities": {
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          },
+          "session_resume": true
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "models.top_p",
+            "models.max_tokens",
+            "instructions.system",
+            "runtime.max_turns",
+            "runtime.keep_state",
+            "tools.enabled",
+            "tools.blocked",
+            "mcp",
+            "mcp.auth.oauth2",
+            "skills"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "run_error": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "provider": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "plugins": {
+          "agent_installed": {
+            "supported": false
+          },
+          "bundled": {
+            "supports_disable": true,
+            "supports_enable": true
+          },
+          "duplicates": {
+            "supported_policies": [
+              "reject"
+            ]
+          },
+          "external": {
+            "provisions_dependencies": false,
+            "requires_explicit_enable": true
+          }
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.hermes.adapter"
+        },
+        "settings_schema": {
+          "$defs": {
+            "pluginEntry": {
+              "additionalProperties": false,
+              "properties": {
+                "capabilities": {
+                  "description": "Capabilities granted to the plugin, such as tools.override, written to plugins.entries.<id>.granted_capabilities. Hermes ignores ids it doesn't know.",
+                  "items": {
+                    "minLength": 0,
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": false
+                },
+                "config": {
+                  "description": "The plugin's own settings, written to plugins.entries.<id>.settings.",
+                  "type": "object"
+                },
+                "enabled": {
+                  "description": "Turn the plugin on or off. true makes start fail unless Hermes loads it.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "sdk": {
+                    "properties": {
+                      "enabled": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ]
+                  }
+                },
+                "required": [
+                  "sdk"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "interfaces": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "api": {
+                            "properties": {
+                              "enabled": {
+                                "const": false
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "api"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "dashboard": {
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "dashboard"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "terminal": {
+                            "properties": {
+                              "enabled": {
+                                "const": false
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "terminal"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "interfaces"
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "auxiliary": {
+              "additionalProperties": false,
+              "description": "Native Hermes auxiliary-task controls written to config.yaml for every execution path. Only authored fields are written.",
+              "properties": {
+                "background_review": {
+                  "additionalProperties": false,
+                  "description": "Hermes's native auxiliary.background_review section.",
+                  "properties": {
+                    "enabled": {
+                      "description": "Whether Hermes starts automatic background memory and skill reviews after turns. Explicit native /refine remains available. When omitted, Hermes's default applies.",
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title_generation": {
+                  "additionalProperties": false,
+                  "description": "Hermes's native auxiliary.title_generation section.",
+                  "properties": {
+                    "enabled": {
+                      "description": "Whether Hermes generates session titles automatically. When omitted, Relay-enabled runtimes disable it and other runtimes keep Hermes's default.",
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "interfaces": {
+              "additionalProperties": false,
+              "description": "Native interfaces served by the runtime as child processes.",
+              "properties": {
+                "api": {
+                  "additionalProperties": false,
+                  "description": "Hermes's API server, run by a gateway child. After every enabled interface starts, the adapter writes its bearer token to interfaces/api.token in the Hermes home: <artifact root>/.fabric/hermes/runtimes/<runtime-id>, or the agent's state folder with runtime.keep_state.",
+                  "properties": {
+                    "enabled": {
+                      "default": true,
+                      "description": "Serve Hermes's OpenAI-compatible API server. A present api interface is on unless this is false.",
+                      "type": "boolean"
+                    },
+                    "port": {
+                      "description": "Exact loopback port for the API server. Start fails if it is in use.",
+                      "maximum": 65535,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "type": "object"
+                },
+                "dashboard": {
+                  "additionalProperties": false,
+                  "description": "Hermes's dashboard, which has no sign-in when bound to loopback. It needs a built frontend at HERMES_WEB_DIST.",
+                  "properties": {
+                    "enabled": {
+                      "default": true,
+                      "description": "Serve Hermes's dashboard and browser chat. A present dashboard is on unless this is false.",
+                      "type": "boolean"
+                    },
+                    "port": {
+                      "description": "Exact loopback port for the dashboard. Start fails if it is in use.",
+                      "maximum": 65535,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "type": "object"
+                },
+                "terminal": {
+                  "additionalProperties": false,
+                  "description": "Experimental terminal attachment to a managed TUI backend. Uses headless serve without dashboard assets, or shares the dashboard process. The configuration (including terminal.port), interfaces/tui.json, interfaces/tui.token, and the nemo_fabric_adapters.hermes.terminal helper may change across releases as the #579 launcher contract is adopted; compatibility is not guaranteed for these surfaces.",
+                  "properties": {
+                    "enabled": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "port": {
+                      "description": "Experimental TUI backend loopback port. Must match dashboard.port when both interfaces are enabled. This required field may be removed when the #579 launcher contract is adopted.",
+                      "maximum": 65535,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "max_tokens": {
+              "description": "Maximum number of tokens in each Hermes model response.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "plugins": {
+              "additionalProperties": false,
+              "description": "Hermes plugins, translated to Hermes's native plugins section in config.yaml. A plugin id may appear in only one section. The other fields are Hermes's own plugin controls and are written as they are. Plugins the agent installs itself are not supported.",
+              "properties": {
+                "auto_apply": {
+                  "description": "Whether the update check applies Git plugin updates unattended. Hermes's default is false.",
+                  "type": "boolean"
+                },
+                "auto_update_check_hours": {
+                  "description": "Hours between read-only plugin update checks; 0 disables them. Hermes's default is 24.",
+                  "minimum": 1,
+                  "type": "number"
+                },
+                "bundled": {
+                  "additionalProperties": false,
+                  "description": "Plugins that ship with Hermes.",
+                  "properties": {
+                    "entries": {
+                      "additionalProperties": {
+                        "$ref": "#/$defs/pluginEntry"
+                      },
+                      "description": "Plugins that ship with Hermes, keyed by plugin key or name, such as security-guidance or browser/firecrawl. enabled: true makes start fail unless Hermes loads the plugin; enabled: false turns off one Hermes loads by default. Start fails if the plugin doesn't ship with Hermes.",
+                      "propertyNames": {
+                        "minLength": 1
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "clone_timeout_seconds": {
+                  "description": "Seconds for one plugin Git clone, fetch, or checkout. Hermes's default is 300.",
+                  "exclusiveMinimum": 0,
+                  "maximum": 3500,
+                  "type": "number"
+                },
+                "external": {
+                  "additionalProperties": true,
+                  "description": "Plugins with user-prepared code and dependencies.",
+                  "properties": {
+                    "entries": {
+                      "additionalProperties": {
+                        "$ref": "#/$defs/pluginEntry"
+                      },
+                      "description": "Plugins from those folders, keyed by manifest name. A path alone doesn't enable a plugin; with enabled set to true, start fails unless Hermes loads it.",
+                      "propertyNames": {
+                        "minLength": 1
+                      },
+                      "type": "object"
+                    },
+                    "paths": {
+                      "description": "Plugin folders, each holding plugin.yaml and the plugin's code, such as plugins mounted on a volume. The adapter links each into the Hermes home's plugins folder under its manifest name at start and unlinks it at stop. Relative paths resolve against the NeMo Fabric base directory; start fails if one doesn't exist. Python dependencies must already be importable.",
+                      "items": {
+                        "minLength": 0,
+                        "type": "string"
+                      },
+                      "type": "array",
+                      "uniqueItems": false
+                    }
+                  },
+                  "type": "object"
+                },
+                "hook_callback_timeout": {
+                  "description": "Seconds for one in-process plugin hook callback; 0 means no cap. Hermes's default is 30.",
+                  "maximum": 600,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "host": {
+                  "additionalProperties": false,
+                  "description": "Hermes's plugin-host settings.",
+                  "properties": {
+                    "launcher": {
+                      "description": "Command prefix the plugin host runs under, such as a sandbox runner.",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "isolation": {
+                  "description": "Run third-party Python plugins inside Hermes or in Hermes's plugin-host process. Hermes's default is in_process.",
+                  "enum": [
+                    "in_process",
+                    "host"
+                  ],
+                  "type": "string"
+                },
+                "load_timeout_seconds": {
+                  "description": "Seconds for one plugin's import and registration at load; 0 means no deadline. Hermes's default is 10.",
+                  "maximum": 600,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "plugins_enabled": {
+              "default": [],
+              "description": "Hermes plugin keys or names to turn on; prefer plugins.bundled or plugins.external. Start fails when an identifier is absent or did not load.",
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "reasoning_config": {
+              "additionalProperties": false,
+              "default": {
+                "effort": "none"
+              },
+              "description": "Hermes model reasoning configuration.",
+              "properties": {
+                "effort": {
+                  "description": "Hermes model reasoning effort.",
+                  "enum": [
+                    "none",
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ],
+                  "type": "string"
+                },
+                "enabled": {
+                  "description": "Whether Hermes model reasoning is enabled.",
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "save_trajectories": {
+              "default": false,
+              "description": "Whether Hermes saves its native conversation trajectories as JSONL.",
+              "type": "boolean"
+            },
+            "sdk": {
+              "additionalProperties": false,
+              "description": "Embedded SDK execution, enabled by default. Runtime management remains available when disabled.",
+              "properties": {
+                "enabled": {
+                  "default": false,
+                  "description": "Initialize the embedded SDK agent during startup. Disable for native-only execution; SDK invocation then fails explicitly.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "startup_timeout_seconds": {
+              "default": 60,
+              "description": "Time from the start of the runtime for every enabled interface to pass its health check, within NeMo Fabric's 90-second start limit.",
+              "exclusiveMinimum": 0,
+              "maximum": 74,
+              "type": "number"
+            },
+            "terminal_timeout": {
+              "default": 60,
+              "description": "Maximum number of seconds for a Hermes terminal operation.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "tools": {
+              "additionalProperties": false,
+              "description": "Native Hermes tools section written to config.yaml. Distinct from NeMo Fabric's normalized top-level tools.enabled and tools.blocked. Only authored fields are written.",
+              "properties": {
+                "tool_search": {
+                  "additionalProperties": false,
+                  "description": "Hermes's native tools.tool_search section.",
+                  "properties": {
+                    "enabled": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "enum": [
+                            "auto",
+                            "on",
+                            "off"
+                          ],
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Hermes tool search: auto, on, or off; true and false are native aliases for on and off. off presents the selected tool schemas directly. When omitted, Hermes's default applies."
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "skills": {
+          "bundled": {
+            "default": "disabled",
+            "supports_disable": false,
+            "supports_enable": true,
+            "supports_exclude": true,
+            "supports_include": false
+          },
+          "directory_loading": {
+            "discovery": {
+              "depth_limit": {
+                "kind": "no_fixed_limit"
+              },
+              "nested_skills": "include",
+              "traversal": "recursive"
+            },
+            "parsing": {
+              "frontmatter_errors": "recover_key_value",
+              "name_fallback": "directory_name",
+              "required_frontmatter_fields": []
+            },
+            "skill_file": "SKILL.md",
+            "supported_entries": [
+              "skill",
+              "folder"
+            ]
+          },
+          "duplicates": {
+            "name_source": "frontmatter",
+            "native": "Two different skills with the same name in skills.external_dirs are refused as ambiguous; a skill in the Hermes home, bundled or agent-created, outranks external_dirs.",
+            "supported_policies": [
+              "reject",
+              "first_wins",
+              "last_wins"
+            ]
+          }
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.langchain.deepagents",
+        "adapter_kind": "python",
+        "capabilities": {
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          }
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "models.top_p",
+            "models.max_tokens",
+            "instructions.system",
+            "runtime.max_turns",
+            "tools.definitions",
+            "tools.enabled",
+            "tools.blocked",
+            "mcp",
+            "mcp.auth.service_account",
+            "skills"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "config_schema": {
+          "description": "The local_shell backend requires an explicit tools.enabled allowlist (including an empty list) or execute in tools.blocked.",
+          "if": {
+            "properties": {
+              "harness": {
+                "properties": {
+                  "settings": {
+                    "properties": {
+                      "deepagents": {
+                        "properties": {
+                          "backend": {
+                            "properties": {
+                              "type": {
+                                "const": "local_shell"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "backend"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "deepagents"
+                    ]
+                  }
+                },
+                "required": [
+                  "settings"
+                ]
+              }
+            },
+            "required": [
+              "harness"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "enabled": {
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "blocked": {
+                        "contains": {
+                          "const": "execute"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "blocked"
+                    ]
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "tools"
+            ]
+          },
+          "type": "object"
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "max_tokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "top_p": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.deepagents.adapter"
+        },
+        "settings_schema": {
+          "$defs": {
+            "async_subagent": {
+              "additionalProperties": true,
+              "properties": {
+                "description": {
+                  "description": "Description the main agent uses to select this asynchronous subagent.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "graph_id": {
+                  "description": "Graph or assistant identifier on the Agent Protocol server.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "headers": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Additional string-valued HTTP headers sent to the Agent Protocol server.",
+                  "propertyNames": {
+                    "minLength": 1
+                  },
+                  "type": "object"
+                },
+                "name": {
+                  "description": "Unique asynchronous subagent identifier exposed to the main agent.",
+                  "minLength": 2,
+                  "type": "string"
+                },
+                "url": {
+                  "description": "Optional Agent Protocol server URL; omit it to use the SDK's default endpoint.",
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "graph_id"
+              ],
+              "type": "object"
+            },
+            "declarative_subagent": {
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "description": "Description the main agent uses to select this subagent.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "interrupt_on": {
+                  "$ref": "#/$defs/interrupt_on",
+                  "description": "Subagent-specific tool interrupt policy; the main agent policy is inherited when omitted."
+                },
+                "model": {
+                  "description": "Optional provider:model override; the main agent model is inherited when omitted.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Unique subagent identifier exposed to the main agent.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "response_format": {
+                  "description": "JSON Schema for this subagent's structured response.",
+                  "type": "object"
+                },
+                "skills": {
+                  "description": "Skill source paths loaded only for this subagent.",
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "system_prompt": {
+                  "description": "Instructions for the subagent.",
+                  "minLength": 0,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "system_prompt"
+              ],
+              "type": "object"
+            },
+            "interrupt_on": {
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowed_decisions": {
+                        "description": "Human decisions allowed for this tool call.",
+                        "items": {
+                          "enum": [
+                            "approve",
+                            "edit",
+                            "reject",
+                            "respond"
+                          ],
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "args_schema": {
+                        "description": "JSON Schema for editable tool arguments.",
+                        "type": "object"
+                      },
+                      "description": {
+                        "description": "Static description shown with the approval request.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "allowed_decisions"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            }
+          },
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "deepagents": {
+              "additionalProperties": false,
+              "default": {},
+              "description": "JSON-serializable adapter and Deep Agents options.",
+              "properties": {
+                "backend": {
+                  "additionalProperties": true,
+                  "description": "Optional backend selection. Local shell execution runs directly on the adapter host without process isolation.",
+                  "properties": {
+                    "type": {
+                      "const": "local_shell",
+                      "description": "Selects the adapter-owned LocalShellBackend.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "interrupt_on": {
+                  "$ref": "#/$defs/interrupt_on",
+                  "default": {},
+                  "description": "Mapping of Deep Agents tool names to human-in-the-loop interrupt policies; omitted tools run without an interrupt."
+                },
+                "middleware": {
+                  "default": [],
+                  "description": "Custom LangChain middleware for the main agent, applied in list order before NeMo Fabric's tool policy and telemetry middleware.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "ref": {
+                        "description": "Import path of an installed LangChain AgentMiddleware subclass, as package.module:Class.",
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$",
+                        "type": "string"
+                      },
+                      "settings": {
+                        "description": "Keyword arguments passed to the middleware class constructor.",
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "subagents": {
+                  "default": [],
+                  "description": "Caller-defined declarative or asynchronous subagents; the built-in general-purpose subagent remains available by default.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/declarative_subagent"
+                      },
+                      {
+                        "$ref": "#/$defs/async_subagent"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "reasoning_effort": {
+              "description": "Reasoning effort passed to ChatOpenAI. Requires an OpenAI-compatible provider; omit to preserve the model default.",
+              "enum": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "skills": {
+          "directory_loading": {
+            "discovery": {
+              "depth_limit": {
+                "kind": "fixed",
+                "levels": 1
+              },
+              "nested_skills": "stop_at_skill",
+              "traversal": "immediate_children"
+            },
+            "parsing": {
+              "frontmatter_errors": "reject",
+              "name_fallback": "none",
+              "required_frontmatter_fields": [
+                "name",
+                "description"
+              ]
+            },
+            "skill_file": "SKILL.md",
+            "supported_entries": [
+              "skill",
+              "folder"
+            ]
+          },
+          "duplicates": {
+            "name_source": "frontmatter",
+            "native": "Each entry is a Deep Agents skills source and the later source wins, so the copy from the later entry loads.",
+            "supported_policies": [
+              "reject",
+              "first_wins",
+              "last_wins"
+            ]
+          }
+        },
+        "telemetry": {
+          "providers": {
+            "native": {
+              "outputs": [
+                "otel",
+                "openinference"
+              ]
+            },
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        },
+        "tool_definition_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "python",
+              "description": "A tool implemented in an installed Python package."
+            },
+            "ref": {
+              "description": "Import path of a LangChain BaseTool instance or BaseTool subclass, as package.module:attribute.",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            "settings": {
+              "description": "Keyword arguments passed to a BaseTool subclass constructor; must be empty for a BaseTool instance.",
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "type": "object"
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.mini-swe-agent",
+        "adapter_kind": "python",
+        "capabilities": {
+          "cancellation": false,
+          "service": false,
+          "streaming": false,
+          "updates": false
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "models.top_p",
+            "models.max_tokens",
+            "instructions.system",
+            "runtime.max_turns"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": true,
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "max_tokens": {
+              "minimum": 2,
+              "type": "integer"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {
+                "cost_tracking": {
+                  "default": "default",
+                  "description": "Use strict SDK pricing, or explicitly disable monetary budgeting for unpriced models. Disabled requires a positive runtime.max_turns; cost remains unavailable.",
+                  "enum": [
+                    "default",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "top_p": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.mini_swe_agent.adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "timeout": {
+              "default": 30,
+              "description": "Maximum duration of one shell command.",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.nooa",
+        "adapter_kind": "python",
+        "capabilities": {
+          "cancellation": false,
+          "service": false,
+          "streaming": false,
+          "updates": false
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "instructions.system",
+            "skills",
+            "mcp"
+          ]
+        },
+        "config_schema": {
+          "description": "The shared NOOA adapter requires a registered workflow target.",
+          "properties": {
+            "workflow": {
+              "required": [
+                "target_id"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "workflow"
+          ],
+          "type": "object"
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {
+                "client_type": {
+                  "enum": [
+                    "completion",
+                    "responses"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.nooa.adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "target_types": [
+          "workflow"
+        ],
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.nooa.bench-agent",
+        "adapter_kind": "python",
+        "capabilities": {
+          "cancellation": true,
+          "service": false,
+          "streaming": false,
+          "updates": false
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "instructions.system"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "api_key_env": {
+              "minLength": 2,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {
+                "client_type": {
+                  "enum": [
+                    "completion",
+                    "responses"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.nooa.bench_adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.openclaw",
+        "adapter_kind": "python",
+        "capabilities": {
+          "cancellation": true,
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ],
+            "service_health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          },
+          "service": true,
+          "session_resume": true,
+          "streaming": false,
+          "updates": true
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "models.top_p",
+            "models.max_tokens",
+            "instructions.system",
+            "runtime.keep_state",
+            "tools.enabled",
+            "tools.blocked",
+            "mcp",
+            "skills"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "model": {
+            "additionalProperties": false,
+            "properties": {
+              "api": {
+                "description": "OpenClaw's request adapter for the custom provider at base_url, written as models.providers.<provider>.api. Requires base_url; when omitted, the custom provider uses openai-completions.",
+                "enum": [
+                  "openai-completions",
+                  "openai-responses",
+                  "openai-chatgpt-responses",
+                  "anthropic-messages",
+                  "google-generative-ai",
+                  "google-interactions",
+                  "google-vertex",
+                  "github-copilot",
+                  "bedrock-converse-stream",
+                  "ollama",
+                  "pi-messages",
+                  "azure-openai-responses"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "usage": {
+            "additionalProperties": false,
+            "properties": {
+              "nvidia.fabric.openclaw.usage_evidence.v1": {
+                "additionalProperties": false,
+                "properties": {
+                  "gaps": {
+                    "items": {
+                      "enum": [
+                        "scope_unverified",
+                        "missing_usage",
+                        "zero_unverified"
+                      ]
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "observed": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "input_tokens": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "output_tokens": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "total_tokens": {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "observed",
+                  "gaps"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "nvidia.fabric.openclaw.usage_evidence.v1"
+            ],
+            "type": "object"
+          }
+        },
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": true,
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "max_tokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {
+                "supports_usage_in_streaming": {
+                  "description": "Whether the configured custom OpenAI-compatible endpoint supports stream_options.include_usage. Requires base_url; omitted values retain OpenClaw capability detection.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "top_p": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "plugins": {
+          "agent_installed": {
+            "requires_keep_state": true
+          },
+          "bundled": {
+            "supports_disable": true,
+            "supports_enable": true
+          },
+          "duplicates": {
+            "supported_policies": [
+              "reject"
+            ]
+          },
+          "external": {
+            "provisions_dependencies": false,
+            "requires_explicit_enable": true
+          }
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.openclaw.adapter",
+          "stop_timeout_seconds": 30
+        },
+        "settings_schema": {
+          "$defs": {
+            "pluginEntry": {
+              "additionalProperties": false,
+              "properties": {
+                "config": {
+                  "description": "The plugin's own configuration, checked by OpenClaw against the plugin's schema.",
+                  "type": "object"
+                },
+                "enabled": {
+                  "description": "Turn the plugin on or off. true makes start fail unless OpenClaw loads it.",
+                  "type": "boolean"
+                },
+                "hooks": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allowConversationAccess": {
+                      "type": "boolean"
+                    },
+                    "allowPromptInjection": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "dependentSchemas": {
+            "port_range": {
+              "properties": {
+                "interfaces": {
+                  "properties": {
+                    "dashboard": false
+                  }
+                }
+              }
+            }
+          },
+          "properties": {
+            "agent_id": {
+              "default": "default",
+              "description": "OpenClaw agent selected for SDK invocations and managed native clients.",
+              "minLength": 2,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            "agents": {
+              "additionalProperties": true,
+              "description": "Native OpenClaw agents.defaults controls for NeMo Fabric-owned Gateways. Only authored fields are written; attached Gateways reject them.",
+              "properties": {
+                "defaults": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "compaction": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "memoryFlush": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "enabled": {
+                              "description": "Whether OpenClaw runs its pre-compaction memory flush turn. This does not stop compaction itself.",
+                              "type": "boolean"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "heartbeat": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "every": {
+                          "description": "OpenClaw 2026.9.34 recurring heartbeat interval, such as 30m or 1h30m. Units are required; 0m disables recurring cadence but not event-driven turns. OpenClaw 2026.11.13 rejects this setting; use openclaw doctor --fix offline to convert an existing monitor into a saved scheduled job.",
+                          "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?(?:ms|s|m|h|d))+$",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "channel_config": {
+              "additionalProperties": true,
+              "description": "OpenClaw-native channels and bindings for NeMo Fabric-owned services. Every binding must target the configured agent. Managed runtimes reject channel configuration.",
+              "properties": {
+                "bindings": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "agentId": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "match": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "agentId",
+                      "match"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "channels": {
+                  "additionalProperties": {
+                    "type": "object"
+                  },
+                  "minProperties": 1,
+                  "type": "object"
+                }
+              },
+              "required": [
+                "channels",
+                "bindings"
+              ],
+              "type": "object"
+            },
+            "connect_timeout_seconds": {
+              "default": 10,
+              "description": "Timeout for connecting to the local OpenClaw Gateway.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "interfaces": {
+              "additionalProperties": false,
+              "description": "Native interfaces served by a managed runtime. Services reject interfaces.",
+              "properties": {
+                "dashboard": {
+                  "additionalProperties": false,
+                  "description": "OpenClaw's Control UI. After the Gateway starts, the adapter writes its sign-in token to <state_dir>/interfaces/dashboard.token with runtime.keep_state, or <artifact root>/.fabric/openclaw/runtimes/<runtime-id>/interfaces/dashboard.token for ephemeral state.",
+                  "properties": {
+                    "enabled": {
+                      "default": true,
+                      "description": "Serve the Control UI. A present dashboard is on unless this is false.",
+                      "type": "boolean"
+                    },
+                    "port": {
+                      "description": "Exact loopback Gateway base port, which serves the Control UI. Start fails if it or port + 2 is in use. OpenClaw allocates browser ports through port + 110 on demand, so keep that range free. Can't be combined with port_range.",
+                      "maximum": 65425,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "public_origins": {
+                      "default": [],
+                      "description": "Additional browser HTTP(S) origins. OpenClaw also permits loopback origins; the token is always required.",
+                      "items": {
+                        "pattern": "^https?://[^/\\s?#@]+$",
+                        "type": "string"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "type": "object"
+                },
+                "terminal": {
+                  "additionalProperties": true,
+                  "description": "Attach the native terminal to the existing Gateway. No terminal port; publishes a private executable launcher and terminal.running marker.",
+                  "properties": {
+                    "enabled": {
+                      "default": false,
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "openclaw_command": {
+              "description": "OpenClaw executable name or path. Relative paths containing a directory are resolved from the NeMo Fabric base directory.",
+              "minLength": 1,
+              "type": "string"
+            },
+            "plugins": {
+              "additionalProperties": false,
+              "description": "OpenClaw plugins for NeMo Fabric-owned Gateways, translated to OpenClaw's native plugins section. A plugin id may appear in only one section, and fabric-shared-config is reserved for the adapter. Attached Gateways reject plugin settings.",
+              "properties": {
+                "bundled": {
+                  "additionalProperties": true,
+                  "description": "Plugins that ship with OpenClaw.",
+                  "properties": {
+                    "entries": {
+                      "additionalProperties": {
+                        "$ref": "#/$defs/pluginEntry"
+                      },
+                      "description": "Plugins that ship with OpenClaw, keyed by plugin id. With enabled set to true, start fails unless OpenClaw loads the plugin.",
+                      "properties": {
+                        "fabric-shared-config": false,
+                        "memory-core": {
+                          "$ref": "#/$defs/pluginEntry",
+                          "properties": {
+                            "config": {
+                              "properties": {
+                                "dreaming": {
+                                  "properties": {
+                                    "enabled": {
+                                      "description": "Whether the memory-core plugin runs scheduled dreaming.",
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "type": "object"
+                                }
+                              },
+                              "type": "object"
+                            }
+                          }
+                        }
+                      },
+                      "propertyNames": {
+                        "minLength": 1
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "external": {
+                  "additionalProperties": false,
+                  "description": "Plugins with user-prepared code and dependencies.",
+                  "properties": {
+                    "entries": {
+                      "additionalProperties": {
+                        "$ref": "#/$defs/pluginEntry"
+                      },
+                      "description": "Plugins from those folders, keyed by plugin id. A path alone doesn't enable a plugin; with enabled set to true, start fails unless OpenClaw loads it.",
+                      "properties": {
+                        "fabric-shared-config": true
+                      },
+                      "propertyNames": {
+                        "minLength": 0
+                      },
+                      "type": "object"
+                    },
+                    "paths": {
+                      "description": "Plugin folders OpenClaw loads, each with its built code and node_modules, such as plugins mounted on a volume. Relative paths are resolved from the NeMo Fabric base directory; start fails if one doesn't exist.",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "port_range": {
+              "additionalProperties": false,
+              "description": "Inclusive consumer-allocated port range. The adapter selects a Gateway base port whose complete derived footprint through base + 110 fits within the range. When omitted, the adapter selects an available local range.",
+              "properties": {
+                "end": {
+                  "maximum": 65535,
+                  "minimum": 112,
+                  "type": "integer"
+                },
+                "start": {
+                  "maximum": 65425,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "type": "object"
+            },
+            "read_timeout_seconds": {
+              "description": "Timeout between response bytes from the local OpenClaw Gateway. When unset, the invocation timeout bounds the response.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "shutdown_timeout_seconds": {
+              "default": 14,
+              "description": "Maximum graceful Gateway shutdown time before forced termination. NeMo Fabric allows 30 seconds for the complete adapter stop. Leave time for cleanup within that limit.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "startup_timeout_seconds": {
+              "default": 60,
+              "description": "One deadline for all of start, from checking the OpenClaw command to the Gateway becoming ready, within NeMo Fabric's 90-second start limit.",
+              "exclusiveMinimum": 0,
+              "maximum": 75,
+              "type": "number"
+            },
+            "tools": {
+              "additionalProperties": false,
+              "description": "Native OpenClaw tools controls for NeMo Fabric-owned Gateways, merged with the allow and deny lists generated from NeMo Fabric's normalized top-level tools. Only authored fields are written; attached Gateways reject them.",
+              "properties": {
+                "codeMode": {
+                  "description": "Whether OpenClaw Code Mode is enabled. Code Mode can take precedence over tool search.",
+                  "type": "boolean"
+                },
+                "exec": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "notifyOnExit": {
+                      "description": "Whether OpenClaw emits a system event and heartbeat when a backgrounded exec process exits.",
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                },
+                "toolSearch": {
+                  "description": "Whether OpenClaw compacts large tool catalogs behind search tools.",
+                  "type": "boolean"
+                },
+                "web": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "fetch": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ssrfPolicy": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "allowIpv6UniqueLocalRange": {
+                              "description": "Whether web_fetch, image, and pdf may connect to addresses in fc00::/7. Set it only behind a fake-IP proxy that owns that range and enforces its own destination policy.",
+                              "type": "boolean"
+                            },
+                            "allowRfc2544BenchmarkRange": {
+                              "description": "Whether web_fetch, image, and pdf may connect to addresses in 198.18.0.0/15. Set it only behind a fake-IP proxy that owns that range and enforces its own destination policy.",
+                              "type": "boolean"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "skills": {
+          "bundled": {
+            "default": "enabled",
+            "supports_disable": true,
+            "supports_enable": true,
+            "supports_exclude": true,
+            "supports_include": true
+          },
+          "directory_loading": {
+            "discovery": {
+              "depth_limit": {
+                "kind": "adapter_defined"
+              },
+              "nested_skills": "stop_at_skill",
+              "traversal": "recursive"
+            },
+            "parsing": {
+              "frontmatter_errors": "reject",
+              "name_fallback": "directory_name",
+              "required_frontmatter_fields": [
+                "description"
+              ]
+            },
+            "skill_file": "SKILL.md",
+            "supported_entries": [
+              "skill",
+              "folder"
+            ]
+          },
+          "duplicates": {
+            "name_source": "frontmatter",
+            "native": "A higher OpenClaw source wins: workspace skills, then state-folder skills, then shipped skills, then skills.directories. Between skills.directories entries the later entry wins.",
+            "supported_policies": [
+              "reject",
+              "first_wins",
+              "last_wins"
+            ]
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.opencode",
+        "adapter_kind": "process",
+        "capabilities": {
+          "cancellation": false,
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          },
+          "service": false,
+          "streaming": false,
+          "updates": true
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "models.temperature",
+            "models.top_p",
+            "instructions.system",
+            "skills",
+            "mcp"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "usage": {
+            "additionalProperties": true,
+            "properties": {
+              "nvidia.fabric.opencode.usage_evidence.v1": {
+                "additionalProperties": false,
+                "properties": {
+                  "gaps": {
+                    "items": {
+                      "enum": [
+                        "scope_unverified",
+                        "missing_usage",
+                        "unfinished_work"
+                      ]
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "observed": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "cached_input_tokens": {
+                        "maximum": 9007199254740992,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "input_tokens": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "output_tokens": {
+                        "maximum": 9007199254740990,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "reasoning_tokens": {
+                        "maximum": 9007199254740992,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "total_tokens": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "scope_reasons": {
+                    "description": "Bounded reasons invocation ownership or completion could not be proved; contains no native messages, commands, or credentials.",
+                    "items": {
+                      "enum": [
+                        "observer_unavailable",
+                        "observer_lost",
+                        "configuration_changed",
+                        "prepare_scope_read_failed",
+                        "unsupported_configuration",
+                        "root_execution_unconfirmed",
+                        "title_completion_unconfirmed",
+                        "final_scope_read_failed",
+                        "child_ancestry_unverified",
+                        "child_ownership_changed",
+                        "manual_session_change",
+                        "tool_result_unavailable",
+                        "background_shell",
+                        "background_subagent",
+                        "unsupported_protocol",
+                        "auxiliary_generation",
+                        "unsupported_request_kind",
+                        "prompt_failed",
+                        "unfinished_work"
+                      ]
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "observed",
+                  "gaps"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "nvidia.fabric.opencode.usage_evidence.v1"
+            ],
+            "type": "object"
+          }
+        },
+        "model_schema": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "top_p"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "base_url": {
+                    "format": "uri",
+                    "pattern": "^https?://",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "base_url"
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "api_key_env": {
+              "minLength": 2,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            "base_url": {
+              "format": "uri",
+              "pattern": "^https?://",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "top_p": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model",
+            "api_key_env"
+          ],
+          "type": "object"
+        },
+        "requirements": {
+          "binaries": [
+            "bun"
+          ]
+        },
+        "runner": {
+          "command": "bun",
+          "script": "dist/cli.js"
+        },
+        "settings_schema": {
+          "additionalProperties": true,
+          "properties": {
+            "insecure_http_model_hosts": {
+              "description": "Explicitly trusted HTTP model endpoint hostnames, without schemes, ports, paths, or wildcards.",
+              "items": {
+                "maxLength": 253,
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?$",
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "type": "object"
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.pi",
+        "adapter_kind": "process",
+        "capabilities": {
+          "cancellation": false,
+          "metadata": {
+            "health_checks": [
+              "live",
+              "active",
+              "ready"
+            ]
+          },
+          "service": false,
+          "streaming": false,
+          "updates": true
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.base_url",
+            "instructions.system",
+            "tools.definitions",
+            "tools.enabled",
+            "tools.blocked",
+            "skills",
+            "mcp",
+            "mcp.tool_filters"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "extension_schemas": {
+          "model": {
+            "additionalProperties": false,
+            "description": "Pi-specific catalog metadata for a model Pi does not already ship natively. `api` is the model's wire protocol and must be supplied for an unknown (gateway-served) model; when omitted Pi inherits a built-in model's native api.",
+            "properties": {
+              "api": {
+                "description": "The wire protocol Pi uses to talk to this model.",
+                "enum": [
+                  "openai-completions",
+                  "openai-responses",
+                  "azure-openai-responses",
+                  "openai-codex-responses",
+                  "anthropic-messages",
+                  "bedrock-converse-stream",
+                  "google-generative-ai",
+                  "google-vertex",
+                  "mistral-conversations",
+                  "pi-messages"
+                ],
+                "type": "string"
+              },
+              "context_window": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "cost": {
+                "additionalProperties": true,
+                "description": "Per-million-token pricing. All four rates are required and non-negative.",
+                "properties": {
+                  "cacheRead": {
+                    "minimum": 1,
+                    "type": "number"
+                  },
+                  "cacheWrite": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "input": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "output": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output",
+                  "cacheRead",
+                  "cacheWrite"
+                ],
+                "type": "object"
+              },
+              "input": {
+                "items": {
+                  "enum": [
+                    "text",
+                    "image"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "max_tokens": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "reasoning": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "run_result": {
+            "additionalProperties": true,
+            "properties": {
+              "pi_turn_count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pi_turn_started": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "pi_turn_count",
+              "pi_turn_started"
+            ],
+            "type": "object"
+          },
+          "usage": {
+            "additionalProperties": false,
+            "properties": {
+              "nemo_fabric.detailed_token_usage.v1": {
+                "additionalProperties": true,
+                "properties": {
+                  "cache_write_input_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "cached_input_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "input_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "input_tokens_include_cache": {
+                    "type": "boolean"
+                  },
+                  "output_tokens": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "output_tokens_include_reasoning": {
+                    "type": "boolean"
+                  },
+                  "reasoning_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "total_tokens": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "input_tokens",
+                  "output_tokens",
+                  "cached_input_tokens",
+                  "cache_write_input_tokens",
+                  "input_tokens_include_cache",
+                  "output_tokens_include_reasoning",
+                  "total_tokens"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "model_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "api_key_env": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "base_url": {
+              "format": "uri",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "provider",
+            "model",
+            "api_key_env"
+          ],
+          "type": "object"
+        },
+        "requirements": {
+          "binaries": [
+            "node"
+          ]
+        },
+        "runner": {
+          "command": "node",
+          "script": "dist/cli.js"
+        },
+        "settings_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "extensions": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "insecure_http_model_hosts": {
+              "description": "Hosts trusted for credential-free HTTP model forwarding through NeMo Relay >=0.11.0; no schemes, ports, paths, wildcards, brackets, or zone identifiers.",
+              "items": {
+                "anyOf": [
+                  {
+                    "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?$"
+                  },
+                  {
+                    "format": "ipv6",
+                    "pattern": "^[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*$"
+                  }
+                ],
+                "maxLength": 254,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "relay_extension_path": {
+              "description": "Absolute path or environment.workspace-relative path to the NeMo Relay Pi extension matching the CLI release",
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "outputs": [
+                "atif",
+                "otel",
+                "openinference"
+              ]
+            }
+          }
+        },
+        "tool_definition_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "module"
+            },
+            "ref": {
+              "minLength": 1,
+              "pattern": "^[^#]+(?:#[A-Za-z_$][A-Za-z0-9_$]*)?$",
+              "type": "string"
+            },
+            "settings": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "type": "object"
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.remote-agent",
+        "adapter_kind": "python",
+        "capabilities": {
+          "cancellation": false,
+          "service": false,
+          "streaming": true,
+          "updates": false
+        },
+        "config": {
+          "accepts": [
+            "models",
+            "models.temperature",
+            "models.top_p",
+            "models.max_tokens",
+            "instructions.system"
+          ],
+          "system_instruction_modes": [
+            "replace"
+          ]
+        },
+        "contract_version": "fabric.adapter/v1alpha2",
+        "model_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "api_key_env": {
+              "minLength": 0,
+              "type": "string"
+            },
+            "max_tokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "model": {
+              "minLength": 0,
+              "type": "string"
+            },
+            "provider": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "settings": {
+              "additionalProperties": false,
+              "properties": {
+                "max_tokens": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "top_p": {
+              "maximum": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "requirements": {},
+        "runner": {
+          "module": "nemo_fabric_adapters.remote_agent.adapter"
+        },
+        "settings_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "api_type": {
+              "default": "openai-responses",
+              "description": "Remote agent API protocol.",
+              "enum": [
+                "openai-responses",
+                "openai-completions",
+                "anthropic-messages"
+              ],
+              "type": "string"
+            },
+            "base_url": {
+              "description": "Remote agent API root, including the /v1 path segment.",
+              "format": "uri",
+              "minLength": 1,
+              "pattern": "^https?://",
+              "type": "string"
+            },
+            "connect_timeout_seconds": {
+              "default": 20,
+              "description": "Timeout in seconds for connecting to the remote agent.",
+              "exclusiveMinimum": 1,
+              "type": "number"
+            },
+            "read_timeout_seconds": {
+              "default": 600,
+              "description": "Timeout in seconds between response bytes from the remote agent.",
+              "exclusiveMinimum": 1,
+              "type": "number"
+            },
+            "relay_streaming": {
+              "default": false,
+              "description": "Whether the remote service accepts NeMo Fabric request correlation metadata and publishes ATOF to the configured Relay stream sink.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "base_url"
+          ],
+          "type": "object"
+        },
+        "telemetry": {
+          "providers": {
+            "relay": {
+              "integration_modes": [
+                "remote_service"
+              ],
+              "outputs": [
+                "atof"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    }
+  ],
+  "fabric_revision": "1b200fa125a43168538a234be079c8510d75ccfb",
+  "schema_version": 3,
+  "source_sha256": "bc16f2e71a93172951257b5fa5bf2f19aa3d7265321618fa653ab272ee210c9d",
+  "targets": [
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.nooa",
+        "contract_version": "fabric.adapter/v1alpha2",
+        "id": "nvidia.nooa.arc-solver",
+        "spec": {
+          "entrypoint": {
+            "kind": "interactive_agent_factory",
+            "ref": "nemo_fabric_adapters.nooa.targets.arc_solver:create_agent"
+          },
+          "settings_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "max_actions_per_turn": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "png_scale": {
+                "minimum": 2,
+                "type": "integer"
+              },
+              "reflect_every": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "visual": {
+                "enum": [
+                  "off",
+                  "only",
+                  "additive"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "workflow"
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    },
+    {
+      "descriptor": {
+        "adapter_id": "nvidia.fabric.nooa",
+        "contract_version": "fabric.adapter/v1alpha2",
+        "id": "nvidia.nooa.coding-agent",
+        "spec": {
+          "entrypoint": {
+            "kind": "interactive_agent_factory",
+            "ref": "nemo_fabric_adapters.nooa.targets.coding_agent:create_agent"
+          },
+          "settings_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          }
+        },
+        "type": "workflow"
+      },
+      "provenance": [
+        {
+          "source": "nemo-fabric-adapter-catalog"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+*
+!.dockerignore
+!image/
+!image/**
+!ruff.toml
+!docker-bake.hcl
+# The Ollama proxy image compiles its crate from the Cargo workspace.
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!LICENSE
+!crates/
+!crates/**
+**/target
+**/node_modules
+**/__pycache__
+**/.ruff_cache
