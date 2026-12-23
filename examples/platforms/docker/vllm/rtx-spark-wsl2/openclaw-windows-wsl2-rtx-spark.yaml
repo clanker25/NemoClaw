@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# yaml-language-server: $schema=../../../../../schemas/nemoclaw-v1alpha1.schema.json
+# GTC DC planned target, not live-qualified. See README.md.
+# Replace the deployment UID and zero image digests with owned build references.
+# Run the Linux ARM64 bundle in WSL2 on an ARM64 RTX Spark N1X system.
+apiVersion: nemoclaw.nvidia.com/v1alpha1
+kind: NemoClawConfig
+metadata:
+  name: gtc-dc-openclaw-windows-wsl2-rtx-spark
+  uid: 79cbbfad-2af8-46bc-8059-80bbdfd0336a
+spec:
+  gateway:
+    management: managed
+    target:
+      docker:
+        port: 17908
+        engine: unix:///var/run/docker.sock
+        networkCIDR: 172.30.187.0/24
+  services:
+    qwen:
+      kind: vllm
+      hardware:
+        profile: rtx-spark
+      image: nc-prototype-vllm@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      authentication: bearer
+      model:
+        repository: nvidia/Qwen3.6-35B-A3B-NVFP4
+        revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+      container:
+        ipc: host
+        sharedMemoryGiB: 32
+      serving:
+        toolParser: qwen3_coder
+        reasoningParser: qwen3
+        enforceEager: false
+        port: 19107
+        contextTokens: 16384
+        maxSequences: 1
+        batchTokens: 1024
+        speculativeTokens: 0
+        startupTimeoutSeconds: 1800
+      memory:
+        gpuMemoryGiB: 32
+        hostReserveGiB: 28
+        kvCacheGiB: 4
+        minAvailableGiB: 8
+        minFreeGiB: 3
+        freeGateGiB: 12
+        consecutiveSamples: 4
+  inferenceProviders:
+    qwen:
+      provider: openai
+      serviceRef: qwen
+  sandboxes:
+    assistant:
+      image:
+        ref: nc-fabric@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      network:
+        tier: isolated
+      harness:
+        kind: nvidia.fabric.openclaw
+        runtime:
+          timeout_seconds: 400
+      agent:
+        name: assistant
+        inference:
+          routes:
+            - name: primary
+              providerRef: qwen
+              overrides:
+                model: nvidia/Qwen3.6-35B-A3B-NVFP4
+                maxTokens: 8192

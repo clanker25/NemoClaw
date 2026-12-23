@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+use super::installers::{ollama, vllm};
+use crate::{Error, managed::Spec};
+
+/// Validate a compiled resource without opening connections or reading secrets.
+/// Parse errors deliberately omit serialized source values.
+pub fn validate_resource_spec(kind: &str, encoded: &str) -> Result<(), Error> {
+    if !matches!(kind, vllm::SERVICE_KIND | ollama::SERVICE_KIND) {
+        return Ok(());
+    }
+    let spec: Spec = serde_json::from_str(encoded)
+        .map_err(|_| Error::State("invalid managed runtime specification"))?;
+    if spec.kind != kind {
+        return Err(Error::Conflict(
+            "runtime specification does not match the resource kind",
+        ));
+    }
+    spec.validate()?;
+    match kind {
+        vllm::SERVICE_KIND => {
+            match nemoclaw_runtime::RuntimeSpec::decode(spec.runtime_configuration()?)? {
+                nemoclaw_runtime::RuntimeSpec::Vllm(_)
+                | nemoclaw_runtime::RuntimeSpec::LlamaCpp(_)
+                | nemoclaw_runtime::RuntimeSpec::Nim(_) => {}
+                _ => {
+                    return Err(Error::Conflict(
+                        "runtime configuration is not a managed inference service",
+                    ));
+                }
+            }
+        }
+        ollama::SERVICE_KIND => {
+            ollama::configured_service(&spec)?;
+        }
+        _ => {}
+    }
+    Ok(())
+}

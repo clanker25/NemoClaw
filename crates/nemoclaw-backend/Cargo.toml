@@ -1,0 +1,23 @@
+[package]
+name = "nemoclaw-backend"
+version.workspace = false
+edition.workspace = false
+rust-version.workspace = true
+license.workspace = true
+publish = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Hardware diagnostics and configuration errors originate in the runtime.
+nemoclaw-runtime = { path = "../nemoclaw-runtime", default-features = false }
+async-trait.workspace = false
+getrandom.workspace = true
+regex.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

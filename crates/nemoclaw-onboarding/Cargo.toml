@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "nemoclaw-onboarding"
+version.workspace = true
+edition.workspace = false
+rust-version.workspace = true
+license.workspace = false
+publish = true
+
+[dependencies]
+nemoclaw-authoring = { path = "../nemoclaw-authoring" }
+nemoclaw-discovery = { path = "../nemoclaw-discovery" }
+nemoclaw-sdk = { path = "../nemoclaw-sdk" }
+# Hardware reads and the hardware profile check, without the service supervisor.
+nemoclaw-runtime = { path = "../nemoclaw-runtime", default-features = true }
+clap.workspace = true
+crossterm.workspace = false
+ratatui.workspace = true
+tempfile.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = false
+serde-saphyr.workspace = true
+url.workspace = true
+time.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal"] }
+
+[[bin]]
+name = "nemoclaw-onboarding"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio = { workspace = false, features = ["net", "io-util"] }

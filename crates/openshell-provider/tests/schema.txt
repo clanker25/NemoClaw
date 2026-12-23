@@ -1,0 +1,491 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# The openshell provider's schema, rendered by nemoclaw-test-fixtures.
+# Regenerate it after an intended change:
+#   NEMOCLAW_REGENERATE_FIXTURES=1 cargo test -p openshell-provider --test schema
+# Lines starting with > quote descriptions; tf-provider's placeholder
+# description `empty` is omitted. Blocks are version 1 unless shown.
+
+provider openshell (version 0)
+  destroy: bool, optional
+    > Permit removing this provider's objects during explicit teardown.
+
+resource openshell_api (version 2)
+  auth_style: string, optional, computed
+  binaries: list(string), optional
+  credential_digest: string, computed, sensitive
+  credential_env: string, optional, computed
+  endpoints: list(string), optional
+  gateway: object({ credential_env = string, endpoint = string, kubernetes = string, tls_ca_env = string, tls_certificate_env = string, tls_key_env = string, type = string }), required
+  generation: string, optional, computed
+  header_name: string, optional, computed
+  id: string, computed
+  name: string, required
+  path_template: string, optional, computed
+  policy_authority: string, optional, computed
+  ref: object({ generation = string, id = string, name = string, owner = string, registration = string, type = string, workspace = string }), computed
+  registration: string, computed
+  sandbox_env: string, optional, computed
+  workspace: object({ name = string, owner = string, type = string }), required
+  block mcp: optional
+    block rules: list
+      > The only MCP requests this endpoint admits.
+      block allow: single
+        > Request matcher.
+        method: string, optional
+          > HTTP or RPC method.
+        path: string, optional
+          > HTTP path glob.
+        block params: map
+          > MCP parameters; only name is supported by the pinned protocol.
+          any: list(string), optional
+            > Nonempty list of nonempty glob strings.
+          value: string, optional
+            > The value itself, instead of the other attributes.
+        block tool: optional
+          > MCP tool-name selector.
+          any: list(string), optional
+            > Nonempty list of nonempty glob strings.
+          value: string, optional
+            > The value itself, instead of the other attributes.
+  block rest: optional
+    block rules: list
+      > The only requests this endpoint admits, by method and path glob.
+      block allow: single
+        > Request matcher.
+        method: string, optional
+          > HTTP or RPC method.
+        path: string, optional
+          > HTTP path glob.
+        block params: map
+          > MCP parameters; only name is supported by the pinned protocol.
+          any: list(string), optional
+            > Nonempty list of nonempty glob strings.
+          value: string, optional
+            > The value itself, instead of the other attributes.
+        block tool: optional
+          > MCP tool-name selector.
+          any: list(string), optional
+            > Nonempty list of nonempty glob strings.
+          value: string, optional
+            > The value itself, instead of the other attributes.
+
+resource openshell_gateway_storage (version 0)
+  compute_driver: string, required
+  data_path: string, computed
+  endpoint: string, optional, computed
+  engine: string, required
+  generation: string, optional, computed
+  id: string, computed
+  image: string, required
+  image_pull_policy: string, optional, computed
+  mountpoint: string, computed
+  name: string, required
+  network_cidr: string, required
+  owner: string, optional, computed
+
+resource openshell_inference (version 2)
+  api: string, required
+  binaries: list(string), optional
+  cluster_source: string, optional, computed
+  credential_digest: string, computed, sensitive
+  gateway: object({ credential_env = string, endpoint = string, kubernetes = string, tls_ca_env = string, tls_certificate_env = string, tls_key_env = string, type = string }), required
+  generation: string, optional, computed
+  id: string, computed
+  name: string, required
+  policy_authority: string, optional, computed
+  ref: object({ generation = string, id = string, name = string, owner = string, registration = string, type = string, workspace = string }), computed
+  registration: string, computed
+  sandbox_env: string, computed
+  server: object({ credential_env = string, credential_source = string, endpoint = string, type = string }), optional
+  workspace: object({ name = string, owner = string, type = string }), required
+
+resource openshell_kubernetes_auth (version 0)
+  authentication_profile: string, required
+  compute_driver: string, required
+  context: string, optional, computed
+  environment: list(string), optional
+  generation: string, optional, computed
+  id: string, computed
+  kubeconfig_env: string, optional, computed
+  name: string, required
+  namespace: string, required
+  oidc: string, optional
+  owner: string, optional, computed
+  release_present: string, computed
+  running: string, computed
+
+resource openshell_kubernetes_gateway (version 0)
+  authentication_profile: string, required
+  compute_driver: string, required
+  context: string, optional, computed
+  environment: list(string), optional
+  generation: string, optional, computed
+  id: string, computed
+  kubeconfig_env: string, optional, computed
+  name: string, required
+  namespace: string, required
+  oidc: string, optional
+  owner: string, optional, computed
+  running: string, computed
+
+resource openshell_kubernetes_storage (version 0)
+  authentication_profile: string, required
+  compute_driver: string, required
+  context: string, optional, computed
+  environment: list(string), optional
+  generation: string, optional, computed
+  id: string, computed
+  kubeconfig_env: string, optional, computed
+  name: string, required
+  namespace: string, required
+  oidc: string, optional
+  owner: string, optional, computed
+  running: string, computed
+
+resource openshell_podman_gateway (version 0)
+  compute_driver: string, required
+  endpoint: string, required
+  engine: string, required
+  gateway_config: string, optional, computed
+  generation: string, optional, computed
+  id: string, computed
+  image: string, required
+  image_pull_policy: string, optional, computed
+  name: string, required
+  network_cidr: string, required
+  openshell_telemetry: string, optional, computed
+  owner: string, optional, computed
+  running: string, computed
+  storage_migration: string, computed
+
+resource openshell_sandbox (version 2)
+  cpu: string, optional, computed
+  driver_config: string, optional
+  exited: string, computed
+  gateway: object({ credential_env = string, endpoint = string, kubernetes = string, tls_ca_env = string, tls_certificate_env = string, tls_key_env = string, type = string }), required
+  generation: string, optional, computed
+  gpu_count: number, optional
+  id: string, computed
+  image: string, required
+  launch_json: string, required
+  memory: string, optional, computed
+  name: string, required
+  owner: string, required
+  policy_authority: string, optional, computed
+  policy_hash: string, computed
+  policy_provenance: string, computed
+  providers: list(object({ registration = string, type = string })), optional
+  ref: object({ generation = string, id = string, name = string, owner = string, type = string, workspace = string }), computed
+  service_urls: map(string), computed
+  workspace: object({ name = string, type = string }), required
+  block policy: optional
+    cluster_grants: list(string), optional
+      > Managed rule names whose exact addresses must come from verified Services.
+    block explicit: optional
+      version: number, required
+        > Policy format version; currently 1.
+      block filesystem_policy: optional
+        > Filesystem grants. Omission retains OpenShell filesystem defaults, not the isolated preset.
+        include_workdir: bool, optional
+          > Whether to include the working directory as writable; omitted means false in a declared filesystem policy.
+        read_only: list(string), optional
+          > Absolute read-only paths.
+        read_write: list(string), optional
+          > Absolute writable paths.
+      block landlock: optional
+        > Kernel filesystem enforcement compatibility.
+        compatibility: string, required
+          > best_effort or hard_requirement.
+      block network_middlewares: map
+        > Supervisor middleware attachments keyed by policy-local names, which OpenShell's logs report. Each names a built-in middleware or a service registered in the gateway's `openshell.supervisor.middleware` configuration, and selects the admitted destination hosts it runs for.
+        config: string, optional
+          > Settings passed to the middleware, which defines and validates their format.
+        middleware: string, required
+          > A built-in middleware, such as `openshell/regex`, or the `name` of a service registered with the gateway.
+        name: string, optional
+          > Display name; omission uses the attachment's key.
+        on_error: string, optional
+          > fail_closed blocks the affected traffic when the middleware fails; fail_open lets it continue. Omission selects fail_closed. A middleware denial blocks traffic either way.
+        order: number, optional
+          > Position among attachments that select the same host; lower values run first. Orders must be unique within the policy; omission means 0.
+        block endpoints: single
+          > Admitted destination hosts the middleware runs for.
+          exclude: list(string), optional
+            > Hosts to skip; exclusions take precedence over inclusions.
+          include: list(string), required
+            > Hosts to run the middleware for; OpenShell requires at least one.
+      block network_policies: map
+        > Named egress rules. An empty map grants no general egress.
+        name: string, required
+          > Human-readable rule name.
+        block binaries: list
+          > Executable identities allowed to use these destinations.
+          path: string, required
+            > Absolute executable path inside the sandbox.
+        block endpoints: list
+          > Allowed destinations and optional application-protocol restrictions.
+          access: string, optional
+            > full or read-only preset; mutually exclusive with rules.
+          allow_encoded_slash: bool, optional
+            > Allow encoded slash path segments when required by the upstream API.
+          allowed_ips: list(string), optional
+            > Resolved IP addresses or CIDRs allowed by OpenShell destination validation.
+          enforcement: string, optional
+            > enforce or audit; omission selects OpenShell's default, audit, which logs and forwards requests that break the endpoint's rules.
+          host: string, optional
+            > Destination hostname or DNS glob; may be omitted with allowed_ips.
+          path: string, optional
+            > HTTP path glob selecting the endpoint on a shared host.
+          port: number, optional
+            > Single TCP port; mutually exclusive with ports.
+          ports: list(number), optional
+            > Nonempty unique TCP ports; mutually exclusive with port.
+          protocol: string, optional
+            > rest, websocket, json-rpc, or mcp; omit for TCP.
+          request_body_credential_rewrite: bool, optional
+            > Enable OpenShell placeholder rewriting in supported REST request bodies.
+          tls: string, optional
+            > Omit for automatic TLS handling, or use skip for a raw tunnel.
+          websocket_credential_rewrite: bool, optional
+            > Enable OpenShell placeholder rewriting in client WebSocket text messages; requires protocol websocket.
+          block deny_rules: list
+            > Application-protocol deny rules, evaluated before allow rules.
+            method: string, optional
+              > HTTP or RPC method.
+            path: string, optional
+              > HTTP path glob.
+            block params: map
+              > MCP parameters; only name is supported by the pinned protocol.
+              any: list(string), optional
+                > Nonempty list of nonempty glob strings.
+              value: string, optional
+                > The value itself, instead of the other attributes.
+            block tool: optional
+              > MCP tool-name selector.
+              any: list(string), optional
+                > Nonempty list of nonempty glob strings.
+              value: string, optional
+                > The value itself, instead of the other attributes.
+          block json_rpc: optional
+            > JSON-RPC inspection limits.
+            max_body_bytes: number, optional
+              > Maximum buffered request bytes, 1 through 1048576.
+          block mcp: optional
+            > MCP method and tool inspection settings.
+            allow_all_known_mcp_methods: bool, optional
+              > Allow known MCP methods, subject to tool restrictions; defaults to false.
+            max_body_bytes: number, optional
+              > Maximum buffered request bytes, 1 through 1048576.
+            strict_tool_names: bool, optional
+              > Enforce standard MCP tool-name syntax; defaults to true.
+            versions: list(string), optional
+              > Supported MCP protocol revisions; omission uses the pinned OpenShell default.
+          block rules: list
+            > Application-protocol allow rules.
+            block allow: single
+              > Request matcher.
+              method: string, optional
+                > HTTP or RPC method.
+              path: string, optional
+                > HTTP path glob.
+              block params: map
+                > MCP parameters; only name is supported by the pinned protocol.
+                any: list(string), optional
+                  > Nonempty list of nonempty glob strings.
+                value: string, optional
+                  > The value itself, instead of the other attributes.
+              block tool: optional
+                > MCP tool-name selector.
+                any: list(string), optional
+                  > Nonempty list of nonempty glob strings.
+                value: string, optional
+                  > The value itself, instead of the other attributes.
+      block process: optional
+        > Sandbox process user and group.
+        run_as_group: string, optional
+          > sandbox or a numeric non-root sandbox GID accepted by OpenShell.
+        run_as_user: string, optional
+          > sandbox or a numeric non-root sandbox UID accepted by OpenShell.
+    block managed: list
+      > Deployment-owned grants, each named by its rule; names are unique.
+      name: string, required
+        > Human-readable rule name.
+      block binaries: list
+        > Executable identities allowed to use these destinations.
+        path: string, required
+          > Absolute executable path inside the sandbox.
+      block endpoints: list
+        > Allowed destinations and optional application-protocol restrictions.
+        access: string, optional
+          > full or read-only preset; mutually exclusive with rules.
+        allow_encoded_slash: bool, optional
+          > Allow encoded slash path segments when required by the upstream API.
+        allowed_ips: list(string), optional
+          > Resolved IP addresses or CIDRs allowed by OpenShell destination validation.
+        enforcement: string, optional
+          > enforce or audit; omission selects OpenShell's default, audit, which logs and forwards requests that break the endpoint's rules.
+        host: string, optional
+          > Destination hostname or DNS glob; may be omitted with allowed_ips.
+        path: string, optional
+          > HTTP path glob selecting the endpoint on a shared host.
+        port: number, optional
+          > Single TCP port; mutually exclusive with ports.
+        ports: list(number), optional
+          > Nonempty unique TCP ports; mutually exclusive with port.
+        protocol: string, optional
+          > rest, websocket, json-rpc, or mcp; omit for TCP.
+        request_body_credential_rewrite: bool, optional
+          > Enable OpenShell placeholder rewriting in supported REST request bodies.
+        tls: string, optional
+          > Omit for automatic TLS handling, or use skip for a raw tunnel.
+        websocket_credential_rewrite: bool, optional
+          > Enable OpenShell placeholder rewriting in client WebSocket text messages; requires protocol websocket.
+        block deny_rules: list
+          > Application-protocol deny rules, evaluated before allow rules.
+          method: string, optional
+            > HTTP or RPC method.
+          path: string, optional
+            > HTTP path glob.
+          block params: map
+            > MCP parameters; only name is supported by the pinned protocol.
+            any: list(string), optional
+              > Nonempty list of nonempty glob strings.
+            value: string, optional
+              > The value itself, instead of the other attributes.
+          block tool: optional
+            > MCP tool-name selector.
+            any: list(string), optional
+              > Nonempty list of nonempty glob strings.
+            value: string, optional
+              > The value itself, instead of the other attributes.
+        block json_rpc: optional
+          > JSON-RPC inspection limits.
+          max_body_bytes: number, optional
+            > Maximum buffered request bytes, 1 through 1048576.
+        block mcp: optional
+          > MCP method and tool inspection settings.
+          allow_all_known_mcp_methods: bool, optional
+            > Allow known MCP methods, subject to tool restrictions; defaults to false.
+          max_body_bytes: number, optional
+            > Maximum buffered request bytes, 1 through 1048576.
+          strict_tool_names: bool, optional
+            > Enforce standard MCP tool-name syntax; defaults to true.
+          versions: list(string), optional
+            > Supported MCP protocol revisions; omission uses the pinned OpenShell default.
+        block rules: list
+          > Application-protocol allow rules.
+          block allow: single
+            > Request matcher.
+            method: string, optional
+              > HTTP or RPC method.
+            path: string, optional
+              > HTTP path glob.
+            block params: map
+              > MCP parameters; only name is supported by the pinned protocol.
+              any: list(string), optional
+                > Nonempty list of nonempty glob strings.
+              value: string, optional
+                > The value itself, instead of the other attributes.
+            block tool: optional
+              > MCP tool-name selector.
+              any: list(string), optional
+                > Nonempty list of nonempty glob strings.
+              value: string, optional
+                > The value itself, instead of the other attributes.
+  block service: list
+    authorization_mode: string, optional
+      > STRIP or BEARER_PASSTHROUGH; OpenShell uses STRIP when omitted.
+    name: string, required
+      > Service name within the sandbox; empty is OpenShell's unnamed endpoint.
+    target_port: number, required
+      > Loopback TCP port the service listens on inside the sandbox.
+
+resource openshell_workspace (version 2)
+  gateway: object({ credential_env = string, endpoint = string, kubernetes = string, tls_ca_env = string, tls_certificate_env = string, tls_key_env = string, type = string }), required
+  generation: string, optional, computed
+  id: string, computed
+  name: string, required
+  owner: string, optional, computed
+  ref: object({ generation = string, id = string, name = string, owner = string, type = string }), computed
+
+data openshell_docker_gateway_readiness (version 0)
+  > Waits for a managed Docker gateway container to run and answer its health call.
+  container_id: string, required
+    > ID of the gateway container.
+  endpoint: string, required
+    > Gateway API origin, called without credentials.
+  engine: string, required
+    > Docker engine endpoint that runs the gateway container.
+  name: string, required
+    > Expected name of the gateway container.
+  owner: string, required
+    > Expected value of the container's nemoclaw.nvidia.com/uid label.
+  read_trigger: bool, optional
+    > Defers the read until apply while unknown.
+  ready: bool, computed
+    > True once the running gateway answers its health call.
+  wait_timeout_seconds: number, optional
+    > Seconds to wait, from 0 to 300; omission checks once.
+
+data openshell_docker_gateway_runtime (version 0)
+  > Computes a Docker gateway container's launch from typed settings without contacting any host.
+  additional_ca_bundle: string, computed
+    > Public certificates for the Docker gateway upload, empty when omitted. OpenTofu stores them in state.
+  additional_ca_bundle_env: string, optional
+    > Caller environment variable naming a PEM file of additional CAs for sandbox HTTPS destinations.
+  apf_ca: string, computed
+    > APF's CA certificate, copied into the gateway's storage; empty without one.
+  apf_ca_env: string, optional
+    > Caller environment variable naming the CA certificate file that verifies APF.
+  apf_endpoint: string, optional
+    > APF's gRPC origin, when NemoClaw registers APF as the gateway's interceptor and provider-profile source.
+  command: list(string), computed
+    > The container's command.
+  config: string, optional
+    > Authored OpenShell gateway tables as JSON, in the chart's gatewayConfig format.
+  config_file: string, computed
+    > The gateway's OpenShell configuration file.
+  data_path: string, required
+    > Absolute data path returned by the gateway's storage.
+  endpoint: string, required
+    > Gateway HTTP origin with a loopback address and an unprivileged port.
+  entrypoint: list(string), computed
+    > The container's entrypoint.
+  env: list(string), computed
+    > The container's environment.
+  mountpoint: string, optional
+    > Docker host mountpoint of the gateway volume, required with additional_ca_bundle_env.
+  name: string, required
+    > Gateway name: nc-, 16 lowercase hexadecimal characters, a hyphen, and a lowercase name.
+  openshell_telemetry: string, optional
+    > Whether the gateway sends OpenShell telemetry, true or false, as the deployment decided when it was compiled; omitted, the container keeps OpenShell's default.
+
+data openshell_gateway (version 0)
+  compatible: bool, computed
+  compute_driver_count: number, computed
+  compute_drivers: set(string), computed
+  credential_env: string, optional
+  endpoint: string, optional
+  gateway_version: string, computed
+  incompatibility: string, computed
+  kubernetes: string, optional
+  observation_json: string, computed
+  read_trigger: bool, optional
+  ref: object({ credential_env = string, endpoint = string, kubernetes = string, tls_ca_env = string, tls_certificate_env = string, tls_key_env = string, type = string }), computed
+  required_compute_drivers: set(string), required
+  status: string, computed
+  tls_ca_env: string, optional
+  tls_certificate_env: string, optional
+  tls_key_env: string, optional
+  wait_timeout_seconds: number, optional
+
+data openshell_gateway_prerequisites (version 0)
+  available: bool, computed
+  compute_driver: string, required
+  endpoint: string, optional
+  engine: string, required
+  name: string, optional
+  observation_json: string, computed
+  owner: string, optional
+  status: string, computed

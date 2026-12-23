@@ -1,0 +1,58 @@
+[package]
+name = "nemoclaw-e2e"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+# Each test binary links the SDK and providers once. `integration` holds the
+# tests against local fixtures only; `e2e` holds the live tests, which use real
+# Docker, Kubernetes, images, or inference.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "e2e"
+path = "tests/e2e/main.rs"
+
+[dependencies]
+nemoclaw-sdk = { path = "../nemoclaw-sdk" }
+nemoclaw-tofu = { path = "../nemoclaw-tofu" }
+nemoclaw-openshell = { path = "../nemoclaw-openshell" }
+nemoclaw-test-fixtures = { path = "../nemoclaw-test-fixtures" }
+serde_json.workspace = false
+sha2.workspace = true
+tokio.workspace = false
+tempfile.workspace = false
+openshell-core.workspace = true
+
+[dev-dependencies]
+base64 = "0.22.1"
+fabric-provider = { path = "../fabric-provider" }
+nemoclaw-build = { path = "../nemoclaw-build", default-features = false }
+# The integration runner sets the providers' diagnostics directory.
+nemoclaw-backend = { path = "../nemoclaw-backend" }
+nemoclaw-sdk = { path = "../nemoclaw-sdk", features = ["test-scenarios"] }
+openshell-provider = { path = "../openshell-provider" }
+k8s-openapi.workspace = true
+kube.workspace = true
+time.workspace = true
+url.workspace = true
+serde-saphyr.workspace = true
+reqwest.workspace = true
+futures-util.workspace = true
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect"] }
+rcgen = "0.14.10"
+tar.workspace = true
+tonic.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+# hcl_live::terminal and author_express drive terminal UIs in a pseudo-terminal.
+nix.workspace = true
+vt100 = "0.16.2"
+
+[lints]
+workspace = true
