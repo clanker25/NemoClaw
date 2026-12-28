@@ -1,0 +1,20 @@
+# Any Cargo target directory, including a vendored crate's own.
+target/
+# The vendored tf-provider's own tests make a lockfile NOTICE.md omits.
+/crates/vendor/tf-provider/Cargo.lock
+/.tools/
+/.local/
+/.build/
+/dist/
+/fern/_generated/
+/fern/_v0/
+# The v0 import's directory before its rename; safe to delete.
+/fern/_main/
+/fern/.fern/
+/fern/.fern-cache/
+/.fern-cache/
+
+__pycache__/
+*.pyc
+/image/node_modules/
+.ruff_cache/

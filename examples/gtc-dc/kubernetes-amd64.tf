@@ -1,0 +1,1 @@
+../platforms/kubernetes/hosted-inference/hosted-nvidia.tf
